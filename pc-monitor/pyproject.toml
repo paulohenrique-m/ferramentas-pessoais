@@ -1,0 +1,29 @@
+[project]
+name = "pc-monitor"
+version = "0.1.0"
+description = "Painel local para monitorar o meu PC: meus projetos, minha IA local e meus containers"
+readme = "README.md"
+authors = [
+    { name = "Paulo Henrique Marques" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "docker>=7.2.0",
+    "fastapi>=0.166.0",
+    "httpx>=0.29.0",
+    "nvidia-ml-py>=13.615.71",
+    "psutil>=7.2.2",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[project.scripts]
+pc-monitor = "pc_monitor:main"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

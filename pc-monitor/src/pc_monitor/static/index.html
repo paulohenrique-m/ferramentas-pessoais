@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pc-monitor · meu PC</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="viz-root">
+  <header class="top">
+    <div>
+      <h1>pc-monitor</h1>
+      <p class="sub">Monitor pessoal do meu PC: meus projetos, minha IA local e meus containers.</p>
+    </div>
+    <div class="meta">
+      <span id="conn" class="conn off">desconectado</span>
+      <span id="self" class="muted"></span>
+      <button id="export" type="button" title="Baixar todas as informações da tela em JSON">Exportar JSON</button>
+      <button id="theme" type="button" title="Alternar tema">Tema</button>
+    </div>
+  </header>
+
+  <section id="alerts" class="alerts" aria-live="polite"></section>
+
+  <section class="tiles" id="tiles"></section>
+
+  <section class="card" id="ollama-card">
+    <h2>IA local (Ollama)</h2>
+    <div id="ollama"></div>
+  </section>
+
+  <section class="charts">
+    <div class="chart-head">
+      <h2>Últimos <span id="win">30</span> min por grupo</h2>
+      <div class="legend" id="legend"></div>
+    </div>
+    <figure class="chart" id="chart-cpu"><figcaption>CPU (% da máquina)</figcaption></figure>
+    <figure class="chart" id="chart-ram"><figcaption>RAM (GB)</figcaption></figure>
+    <figure class="chart" id="chart-vram"><figcaption>VRAM (GB)</figcaption></figure>
+  </section>
+
+  <section class="card">
+    <h2>Grupos <span class="muted small">clique para ver os processos</span></h2>
+    <table class="grid" id="groups">
+      <thead><tr><th>Grupo</th><th class="num">CPU</th><th class="num">RAM</th><th class="num">VRAM</th><th class="num">Processos</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Containers Docker <span id="docker-status" class="muted small"></span></h2>
+    <table class="grid" id="containers">
+      <thead><tr><th>Container</th><th>Projeto / serviço</th><th>Status</th><th class="num">CPU</th><th class="num">RAM</th><th class="num">Processos</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

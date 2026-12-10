@@ -1,0 +1,82 @@
+# Configuração do pc-monitor: monitor pessoal do MEU PC (meus projetos e minha IA local).
+# Edite à vontade e reinicie o pc-monitor.
+
+[alerts]
+vram_percent = 90        # VRAM usada acima disso = alerta
+ram_available_gb = 1.5   # RAM disponível abaixo disso = alerta
+swap_io_mb_s = 5         # troca ativa com o swap (MB/s) acima disso = alerta (é o que precede o travamento)
+gpu_temp_c = 83          # temperatura da GPU
+cpu_percent = 95         # CPU total sustentada (média das últimas 5 leituras)
+notify = true            # notificação do desktop (notify-send)
+cooldown_s = 300         # não repetir a mesma notificação antes disso
+
+[server]
+host = "127.0.0.1"       # só local: não exponha este painel na rede
+port = 8765
+interval_s = 2
+history_min = 30
+csv = true               # grava um CSV por dia em data/ (útil para ver o que houve antes de um travamento)
+
+# Regras de agrupamento dos processos.
+# A primeira regra que casar vence (ordem importa).
+#
+# Campos de cada regra (todos opcionais, basta um casar):
+#   names     = nomes exatos do processo (psutil name), ex.: "ollama"
+#   cmdline   = trechos procurados na linha de comando
+#   cwd_under = pastas: o processo casa se o diretório atual estiver dentro delas
+#   compose   = nomes de projeto do docker compose (label com.docker.compose.project)
+#   users     = donos do processo
+#
+# "slot" fixa a cor do grupo nos gráficos (1..8). Grupo sem slot fica cinza.
+
+[[group]]
+name = "IA local"
+slot = 1
+names = ["ollama", "opencode", "llama-server"]
+cmdline = ["ollama runner", "ollama serve", "opencode"]
+users = ["ollama"]
+
+[[group]]
+name = "dagpipe"
+slot = 2
+cwd_under = ["~/workfolder/dagpipe"]
+cmdline = ["/workfolder/dagpipe"]
+compose = ["dagpipe"]
+
+[[group]]
+name = "image-processor"
+slot = 3
+cwd_under = ["~/workfolder/image-processor"]
+cmdline = ["/workfolder/image-processor"]
+compose = ["image-processor"]
+
+# Exemplo para um projeto novo (descomente e ajuste):
+# [[group]]
+# name = "meu-projeto"
+# slot = 4
+# cwd_under = ["~/workfolder/meu-projeto"]
+# compose = ["meu-projeto"]
+
+[[group]]
+name = "Dev (VS Code)"
+slot = 5
+names = ["code", "claude"]
+cmdline = ["/usr/share/code/", "vscode-server", ".vscode/extensions"]
+
+[[group]]
+name = "Navegador"
+slot = 6
+names = ["opera", "chrome", "google-chrome", "firefox"]
+cmdline = ["opera-gx", "/opt/google/chrome"]
+
+[[group]]
+name = "Mídia"
+slot = 7
+names = ["spotify"]
+
+[[group]]
+name = "Docker (outros)"
+slot = 8
+names = ["dockerd", "containerd", "containerd-shim-runc-v2", "docker-proxy"]
+
+# Tudo o que não casar vai para "Sistema e outros" (cinza): desktop, systemd, áudio etc.
