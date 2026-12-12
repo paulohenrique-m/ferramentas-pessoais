@@ -1,0 +1,10 @@
+2026-01-02T10:00:00Z INFO server started on port 3000
+2026-01-02T10:00:01Z ERROR User 1234 failed login from 10.0.0.5
+2026-01-02T10:00:02Z ERROR User 99 failed login from 10.0.0.8
+2026-01-02T10:00:03Z WARN slow query 1200ms on usuarios
+2026-01-02T10:00:04Z ERROR db timeout after 30s
+2026-01-02T10:00:05Z INFO request 3f2b8c1a-1111-4222-8333-444455556666 completed in 45ms
+2026-01-02T10:00:06Z ERROR User 7 failed login from 10.0.0.5
+2026-01-02T10:00:07Z WARN slow query 980ms on pedidos
+2026-01-02T10:00:08Z ERROR db timeout after 31s
+2026-01-02T10:00:09Z INFO request 9a8b7c6d-0000-4111-8222-333344445555 completed in 12ms
