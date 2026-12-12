@@ -1,0 +1,15 @@
+# Copie para dbq.toml. A senha nunca fica aqui: cada perfil aponta para uma variável de ambiente.
+
+[profiles.exemplo]
+url_env = "DBQ_EXEMPLO_URL"
+
+[profiles.local]
+url_env = "LOCAL_DATABASE_URL"
+
+[masking]
+# Regex extras, aplicadas ao nome da coluna sem separadores (ex.: user_matricula -> usermatricula).
+patterns = ["matricula"]
+
+[cache]
+# Segundos que os metadados ficam em cache. 0 desliga o cache.
+ttl_seconds = 600

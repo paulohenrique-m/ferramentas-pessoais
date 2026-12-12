@@ -1,0 +1,18 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# CSVs do monitor
+data/
+
+# JSON exportado pelo botão (pode conter linhas de comando de processos)
+pc-monitor-*.json
+dbq.toml
+*.db
