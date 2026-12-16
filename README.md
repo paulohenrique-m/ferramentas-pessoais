@@ -10,6 +10,7 @@ Coleção de ferramentas para me ajudar no dia a dia de estudo de IA e projetos 
 | [logscope](logscope/) | Agrupa linhas de log por padrão e mostra os mais frequentes, com filtros por nível e regex. |
 | [dbq](dbq/) | Consulta somente-leitura a PostgreSQL, MySQL/MariaDB, Oracle e SQLite pelo terminal: tabelas, relacionamentos, amostras com dados mascarados, planos de execução, comparação de schemas e diagrama ER. |
 | [llm-inspector](llm-inspector/) | Proxy transparente para o Ollama que registra cada chamada de geração e mostra, em um dashboard, latência por percentil, tempo até o primeiro token, tokens por segundo e chamadas de ferramenta. |
+| [llm-lab](llm-lab/) | Experimentos para entender LLMs locais: contagem de tokens, estimativa de VRAM, benchmark de modelos e playground de sampling. |
 
 ## Licença
 
