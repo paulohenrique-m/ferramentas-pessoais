@@ -12,10 +12,12 @@ import pandas as pd
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import dashboard_helpers
 import db  # noqa: E402
 
 st.set_page_config(page_title="LLM Inspector", layout="wide")
 st.title("LLM Inspector")
+largura = dashboard_helpers.largura_dataframe(st.__version__)
 
 rows = db.load_rows()
 if not rows:
@@ -26,7 +28,7 @@ if not rows:
     st.stop()
 
 df = pd.DataFrame(rows)
-df["when"] = pd.to_datetime(df["ts"], unit="s")
+df["when"] = dashboard_helpers.hora_local(df["ts"])
 df["model"] = df["model"].fillna("(desconhecido)")
 
 models = sorted(df["model"].unique())
@@ -54,7 +56,8 @@ def stats(group: pd.DataFrame) -> pd.Series:
 
 
 summary = view.groupby("model").apply(stats, include_groups=False).round(1)
-st.dataframe(summary, use_container_width=True)
+summary["requisições"] = summary["requisições"].astype(int)
+st.dataframe(summary, **largura)
 
 st.bar_chart(
     summary[["total p50", "total p95", "total p99"]],
@@ -63,11 +66,12 @@ st.bar_chart(
 
 # --- Requisições recentes ------------------------------------------------------
 st.subheader("Requisições recentes")
+st.caption("Horários no fuso local desta máquina, onde o dashboard roda.")
 recent = view[
     ["id", "when", "model", "path", "status", "total_ms", "ttft_ms",
      "prompt_tokens", "completion_tokens", "tokens_per_s"]
 ].head(200)
-st.dataframe(recent.round(1), use_container_width=True, hide_index=True)
+st.dataframe(recent.round(1), hide_index=True, **largura)
 
 # --- Chamadas de ferramenta ------------------------------------------------------
 tools = view[view["tool_calls"].notna()]
@@ -82,7 +86,7 @@ else:
                 {"id": r["id"], "when": r["when"], "model": r["model"],
                  "tool": call.get("name"), "arguments": call.get("arguments")}
             )
-    st.dataframe(pd.DataFrame(tool_rows), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(tool_rows), hide_index=True, **largura)
 
 # --- Detalhe de uma requisição --------------------------------------------------
 st.subheader("Detalhe")
