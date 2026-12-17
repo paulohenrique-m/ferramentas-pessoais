@@ -6,7 +6,7 @@ Experimentos para entender LLMs locais na prática: quantos tokens um prompt gas
 
 | Módulo | O que faz |
 |---|---|
-| `tokenization_explorer` | Conta tokens de um texto (tiktoken ou HuggingFace) |
+| `tokenization_explorer` | Conta tokens de um texto (tiktoken ou HuggingFace), mostra os tokens por parte de um prompt de chat (system, user, assistant e template) e quanto resta de uma janela de 4k, 8k ou 32k |
 
 ## Uso
 
@@ -14,7 +14,10 @@ Experimentos para entender LLMs locais na prática: quantos tokens um prompt gas
 cd llm-lab
 pip install -e ".[tokens,dev]"
 python -m tokenization_explorer "Olá, mundo!" --show-tokens
+python -m tokenization_explorer chat --system "Seja breve." --user "O que é um token?" --template llama3
 python -m pytest
 ```
 
 O backend se escolhe com `--tokenizer`: `tiktoken:cl100k_base` (padrão), `tiktoken:o200k_base` ou `hf:<modelo do HuggingFace>`.
+
+> **Atenção à contagem do template:** os marcadores (`<|im_start|>`, `<|eot_id|>`...) só contam como 1 token se o tokenizer os conhecer. O `tiktoken:cl100k_base` não conhece os do Llama 3 nem do Qwen e os quebra em vários pedaços, o que infla a linha `template`. Para o número exato, use o tokenizer do próprio modelo: `-t hf:Qwen/Qwen2.5-7B-Instruct`.
