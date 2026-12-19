@@ -6,7 +6,7 @@ Experimentos para entender LLMs locais na prática: quantos tokens um prompt gas
 
 | Módulo | O que faz |
 |---|---|
-| `vram_calculator` | Estima a memória dos pesos de um modelo por quantização (FP16, Q8_0, Q4_K_M...) e indica o que cabe na sua GPU |
+| `vram_calculator` | Estima a VRAM de um modelo (pesos por quantização + KV cache + buffer) e compara com o valor medido pelo `pc-monitor` |
 | `tokenization_explorer` | Conta tokens de um texto (tiktoken ou HuggingFace), mostra os tokens por parte de um prompt de chat (system, user, assistant e template) e quanto resta de uma janela de 4k, 8k ou 32k |
 
 ## Uso
@@ -17,6 +17,8 @@ pip install -e ".[tokens,dev]"
 python -m tokenization_explorer "Olá, mundo!" --show-tokens
 python -m tokenization_explorer chat --system "Seja breve." --user "O que é um token?" --template llama3
 python -m vram_calculator weights --model qwen2.5-14b --vram 16
+python -m vram_calculator estimate --model llama3.1-8b --quant Q4_K_M --context 8192 --vram 16
+python -m vram_calculator compare   # com o pc-monitor rodando e um modelo carregado no Ollama
 python -m pytest
 ```
 
