@@ -1,0 +1,16 @@
+[project]
+name = "rag-lab"
+version = "0.1.0"
+description = "Ferramentas para depurar, avaliar e visualizar pipelines de RAG locais"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["httpx>=0.27", "numpy>=1.26"]
+
+[project.optional-dependencies]
+pdf = ["pypdf>=4"]
+viz = ["scikit-learn>=1.4", "umap-learn>=0.5", "matplotlib>=3.8"]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
