@@ -1,0 +1,16 @@
+[
+  {"question": "Quanta memória o KV cache ocupa para um contexto de 8192 tokens em um modelo de 8 bilhões de parâmetros?", "relevant": ["kv-cache.md"]},
+  {"question": "Por que modelos com GQA gastam menos memória de contexto?", "relevant": ["kv-cache.md"]},
+  {"question": "O que acontece quando o contexto passa de 4096 para 32768 tokens?", "relevant": {"kv-cache.md": 3, "tokens.md": 1}},
+  {"question": "Quantos bits por peso usa a quantização Q4_K_M?", "relevant": ["quantizacao.md"]},
+  {"question": "Quanto o tamanho de um modelo de 8B cai ao quantizar de FP16?", "relevant": ["quantizacao.md"]},
+  {"question": "Por que um modelo quantizado gera mais tokens por segundo?", "relevant": ["quantizacao.md"]},
+  {"question": "O que é a janela de contexto e o que entra nela?", "relevant": ["tokens.md"]},
+  {"question": "Os marcadores do chat template contam como tokens?", "relevant": ["tokens.md"]},
+  {"question": "Quais são as duas fases de um pipeline de RAG?", "relevant": ["rag.md"]},
+  {"question": "Como separar uma falha de busca de uma falha de geração?", "relevant": ["rag.md"]},
+  {"question": "Para que serve a sobreposição entre chunks?", "relevant": ["rag.md"]},
+  {"question": "O que o top_p controla na geração?", "relevant": ["sampling.md"]},
+  {"question": "Qual temperature usar para extrair JSON?", "relevant": ["sampling.md"]},
+  {"question": "Como a quantização do KV cache para q8_0 afeta a qualidade e a memória?", "relevant": {"kv-cache.md": 3, "quantizacao.md": 1}}
+]
