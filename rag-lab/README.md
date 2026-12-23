@@ -7,7 +7,7 @@ Ferramentas para entender e depurar pipelines de RAG locais. Inclui um pipeline 
 | Módulo | O que faz |
 |---|---|
 | `rag_core` | Pipeline mínimo: carrega `.txt`/`.md`/`.pdf`, divide em chunks com overlap, gera embeddings (Ollama ou hashing offline) e busca por cosseno |
-| `rag_eval` | Avalia o retrieval com `recall@k` e `MRR` a partir de perguntas com os documentos esperados; aceita um retriever ou listas já recuperadas |
+| `rag_eval` | Avalia o retrieval com `recall@k`, `MRR` e `nDCG@k` (com graus de relevância) e compara tamanhos de chunk, overlap e modelos de embedding em uma tabela |
 | `rag_debugger` | Para uma pergunta, mostra os chunks recuperados com score, posição no documento (página e offset) e ordem do ranking, o prompt completo enviado ao modelo e, com `--expect`, se a falha está na busca ou na geração |
 
 ## Uso
@@ -19,9 +19,12 @@ python -m rag_debugger --docs examples/docs -q "quanta memória o KV cache usa?"
 python -m rag_debugger --docs examples/docs -q "quanta memória o KV cache usa?" --prompt --expect kv-cache.md
 python -m rag_debugger --docs examples/docs -q "..." --generate qwen2.5:7b   # também pede a resposta ao Ollama
 python -m rag_eval --docs examples/docs --questions examples/questions.json -k 1 3 5 --details
+python -m rag_eval compare --docs examples/docs --questions examples/questions.json --chunk-sizes 200 400 800 --overlaps 0 50 --embedders hash hash:128
 python -m pytest
 ```
 
 Embeddings: `--embedder hash` (padrão, offline, só casa palavras iguais) ou `--embedder ollama:nomic-embed-text` (semântico; exige o modelo baixado no Ollama).
 
 `examples/docs/` traz um pequeno corpus em português sobre tokens, KV cache, quantização, RAG e sampling, usado nos exemplos e nos testes.
+
+> **Cuidado ao interpretar a tabela do `compare`:** com poucas perguntas, diferenças de 1 ou 2 centésimos entre configurações são ruído (uma única pergunta muda o recall em 0,07 no conjunto de exemplo). Use o conjunto de perguntas do seu próprio corpus, com dezenas de perguntas, antes de concluir que um chunk size é melhor que outro.

@@ -8,7 +8,7 @@ from typing import Mapping, Sequence
 from rag_core import Hit, Retriever
 
 from .dataset import EvalQuestion
-from .metrics import mean, recall_at_k, reciprocal_rank
+from .metrics import mean, ndcg_at_k, recall_at_k, reciprocal_rank
 
 DEFAULT_KS = (1, 3, 5)
 
@@ -29,6 +29,7 @@ class QuestionResult:
     relevant: set[str]
     recall: dict[int, float]
     rr: float
+    ndcg: dict[int, float]
 
 
 @dataclass
@@ -44,9 +45,14 @@ class EvalResult:
     def mrr(self) -> float:
         return mean(r.rr for r in self.rows)
 
+    @property
+    def ndcg(self) -> dict[int, float]:
+        return {k: mean(r.ndcg[k] for r in self.rows) for k in self.ks}
+
     def summary(self) -> dict[str, float]:
         out = {f"recall@{k}": v for k, v in self.recall.items()}
         out["mrr"] = self.mrr
+        out.update({f"ndcg@{k}": v for k, v in self.ndcg.items()})
         return out
 
     def format(self, details: bool = False) -> str:
@@ -56,10 +62,12 @@ class EvalResult:
         if details:
             lines.append("")
             head = "  ".join(f"R@{k}" for k in self.ks)
-            lines.append(f"  {head}   RR     pergunta")
+            nd = "  ".join(f"N@{k}" for k in self.ks)
+            lines.append(f"  {head}   RR     {nd}   pergunta")
             for r in self.rows:
                 cols = "  ".join(f"{r.recall[k]:>3.1f}" for k in self.ks)
-                lines.append(f"  {cols}   {r.rr:.2f}   {r.question[:70]}")
+                ncols = "  ".join(f"{r.ndcg[k]:>3.1f}" for k in self.ks)
+                lines.append(f"  {cols}   {r.rr:.2f}   {ncols}   {r.question[:60]}")
         return "\n".join(lines)
 
 
@@ -77,7 +85,14 @@ def evaluate_retrieved(
             raise KeyError(f"sem resultado recuperado para a pergunta: {q.question!r}") from None
         rel = q.relevant
         result.rows.append(
-            QuestionResult(q.question, ids, rel, {k: recall_at_k(ids, rel, k) for k in ks}, reciprocal_rank(ids, rel))
+            QuestionResult(
+                q.question,
+                ids,
+                rel,
+                {k: recall_at_k(ids, rel, k) for k in ks},
+                reciprocal_rank(ids, rel),
+                {k: ndcg_at_k(ids, q.grades, k) for k in ks},
+            )
         )
     return result
 
@@ -88,7 +103,7 @@ def evaluate(
     ks: Sequence[int] = DEFAULT_KS,
     level: str = "source",
 ) -> EvalResult:
-    """Roda o retriever em cada pergunta (buscando max(ks) itens) e calcula recall@k e MRR."""
+    """Roda o retriever em cada pergunta (buscando max(ks) itens) e calcula recall@k, MRR e nDCG@k."""
     depth = max(ks)
     retrieved = {q.question: hit_ids(retriever.search(q.question, depth), level) for q in questions}
     return evaluate_retrieved(questions, retrieved, ks)
