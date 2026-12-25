@@ -57,3 +57,71 @@ def test_cli_writes_plot(tmp_path, capsys):
     assert main(["--docs", "examples/docs", "--out", str(out)]) == 0
     assert out.exists()
     assert "variância explicada" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- dia 25: UMAP, clusters, pergunta
+from embed_viz import UMAPProjector, cluster_embeddings, cluster_summary, make_projector  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def retr():
+    return VectorRetriever.from_path("examples/docs", "hash", 400, 50)
+
+
+def test_make_projector():
+    assert isinstance(make_projector("pca"), PCAProjector)
+    assert isinstance(make_projector("umap"), UMAPProjector)
+    with pytest.raises(ValueError):
+        make_projector("tsne")
+
+
+def test_umap_is_reproducible_and_transforms_new_points(retr):
+    a = UMAPProjector().fit(retr.matrix)
+    b = UMAPProjector().fit(retr.matrix)
+    assert a.embedding_.shape == (len(retr.chunks), 2)
+    assert np.allclose(a.embedding_, b.embedding_)
+    q = a.transform(retr.embedder.embed(["quanta memória o KV cache usa?"]))
+    assert q.shape == (1, 2) and np.isfinite(q).all()
+    with pytest.raises(ValueError):
+        UMAPProjector().fit(retr.matrix[:3])
+
+
+def test_clusters_group_documents(retr):
+    labels = cluster_embeddings(retr.matrix, 5)
+    assert len(labels) == len(retr.chunks) and set(labels) == set(range(5))
+    assert (labels == cluster_embeddings(retr.matrix, 5)).all()  # determinístico
+    summary = cluster_summary(labels, retr.chunks)
+    assert summary.count("cluster") == 5 and "pureza" in summary
+    with pytest.raises(ValueError):
+        cluster_embeddings(retr.matrix, 0)
+    with pytest.raises(ValueError):
+        cluster_embeddings(retr.matrix, len(retr.chunks) + 1)
+
+
+def test_plot_with_query_hits_and_clusters(retr, tmp_path):
+    proj = UMAPProjector().fit(retr.matrix)
+    coords = proj.embedding_
+    q = "o que o top_p controla?"
+    qxy = proj.transform(retr.embedder.embed([q]))[0]
+    hits = retr.search(q, 3)
+    fig = plot_chunks(
+        coords, retr.chunks, tmp_path / "u.png", cluster_labels=cluster_embeddings(retr.matrix, 5),
+        query_xy=qxy, query_text=q, hits=hits, expected_sources=["sampling.md"],
+    )
+    ax = fig.axes[0]
+    labels = [t.get_text() for t in ax.get_legend().get_texts()]
+    assert "pergunta" in labels and "documento esperado" in labels
+    assert any(t.get_text().startswith("r1 (") for t in ax.texts)  # posição no ranking e score
+    assert (tmp_path / "u.png").stat().st_size > 5_000
+    with pytest.raises(ValueError):
+        plot_chunks(coords, retr.chunks, None, cluster_labels=[0, 1])
+
+
+def test_cli_umap_with_query(tmp_path, capsys):
+    out = tmp_path / "q.png"
+    rc = main(["--docs", "examples/docs", "--method", "umap", "--clusters", "5", "-q", "o que o top_p controla?",
+               "-k", "3", "--expect", "kv-cache.md", "--out", str(out)])
+    text = capsys.readouterr().out
+    assert rc == 0 and out.exists()
+    assert "pureza" in text and "recuperados: r1 sampling.md" in text
+    assert "AVISO: kv-cache.md não está entre os 3 recuperados" in text
