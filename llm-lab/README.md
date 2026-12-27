@@ -6,7 +6,7 @@ Experimentos para entender LLMs locais na prática: quantos tokens um prompt gas
 
 | Módulo | O que faz |
 |---|---|
-| `model_benchmark` | Roda um conjunto fixo de prompts (extração JSON, resposta exata, regex) em vários modelos do Ollama e registra latência, velocidade e resposta |
+| `model_benchmark` | Roda um conjunto fixo de prompts (extração JSON, resposta exata, regex) em vários modelos do Ollama verifica cada resposta por regra (JSON válido, igualdade exata, regex) e grava os resultados no banco do `llm-inspector` |
 | `vram_calculator` | Estima a VRAM de um modelo (pesos por quantização + KV cache + buffer) e compara com o valor medido pelo `pc-monitor` |
 | `tokenization_explorer` | Conta tokens de um texto (tiktoken ou HuggingFace), mostra os tokens por parte de um prompt de chat (system, user, assistant e template) e quanto resta de uma janela de 4k, 8k ou 32k |
 
@@ -20,7 +20,7 @@ python -m tokenization_explorer chat --system "Seja breve." --user "O que é um 
 python -m vram_calculator weights --model qwen2.5-14b --vram 16
 python -m vram_calculator estimate --model llama3.1-8b --quant Q4_K_M --context 8192 --vram 16
 python -m vram_calculator compare   # com o pc-monitor rodando e um modelo carregado no Ollama
-python -m model_benchmark -m qwen2.5:7b llama3.1:8b --repeats 2 --out out/bench.json   # exige o Ollama rodando
+python -m model_benchmark -m qwen2.5:7b llama3.1:8b --repeats 2 --out out/bench.json   # exige o Ollama rodando; grava no llm-inspector
 python -m pytest
 ```
 

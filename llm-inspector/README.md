@@ -13,6 +13,7 @@ Proxy transparente para o Ollama que registra cada chamada de geração e mostra
 | Percentis | p50, p95 e p99 por modelo, pelo método nearest-rank |
 | Chamadas de ferramenta | Nome e argumentos das ferramentas chamadas pelo modelo |
 | Detalhe | Corpo da requisição e texto gerado, para cada chamada |
+| Benchmark | Página do dashboard com a taxa de acerto por modelo, gravada pelo `model_benchmark` do [llm-lab](../llm-lab/) |
 | Armazenamento | SQLite local, em `data/requests.db` |
 
 ## Roadmap
@@ -81,6 +82,15 @@ Algumas observações:
 - **Amostras pequenas** tornam p95 e p99 pouco confiáveis. Com poucas requisições, eles são simplesmente o maior valor observado.
 - **`tokens_per_s`** só existe nas rotas nativas do Ollama (`/api/*`). Nas rotas `/v1`, o Ollama informa apenas `usage`, então o campo fica vazio (issue [#12](https://github.com/paulohenrique-m/ferramentas-pessoais/issues/12)).
 - **`ttft_ms`** mede o primeiro byte, não o primeiro conteúdo. Em modelos com raciocínio, o primeiro byte pode ser um token de raciocínio.
+
+## Benchmark de modelos
+
+O banco também guarda a tabela `benchmark_runs`, preenchida pelo mini-benchmark do [llm-lab](../llm-lab/). Cada linha é um prompt fixo executado em um modelo, com o resultado da checagem por regra (`passed`), a latência e a velocidade. A página **Benchmark** do dashboard mostra a taxa de acerto por modelo e tipo de tarefa e lista as falhas.
+
+```powershell
+# a partir de llm-lab (grava neste banco automaticamente quando a pasta llm-inspector está ao lado)
+python -m model_benchmark -m gpt-oss:20b qwen2.5:7b
+```
 
 ## Endpoints gravados
 

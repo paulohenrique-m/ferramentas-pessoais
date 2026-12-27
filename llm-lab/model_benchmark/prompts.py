@@ -43,7 +43,7 @@ TASKS: tuple[Task, ...] = (
         "regex_email",
         "regex",
         "Invente um endereço de e-mail fictício. Responda apenas com o endereço, sem mais nenhum texto.",
-        {"pattern": r"[\w.+-]+@[\w-]+(\.[\w-]+)+"},
+        {"pattern": r"[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+"},
     ),
     Task(
         "regex_data",
