@@ -138,7 +138,7 @@ id  nome        email  cpf  senha_hash  criado_em
 2   Bruno Lima  ***    ***  ***         2026-02-10
 ```
 
-Colunas como `email`, `cpf`, `senha`, `token` e `cartão` aparecem com `***`. Veja a lista completa em [Segurança](#segurança).
+Colunas como `email`, `cpf`, `senha`, `token` e `cartao` aparecem com `***`. Veja a lista completa em [Segurança](#segurança).
 
 ### Consulta
 
@@ -215,9 +215,14 @@ Três camadas impedem escrita:
 2. **Sessão somente-leitura no banco.** PostgreSQL e MySQL usam `READ ONLY` na sessão, Oracle na transação, e o SQLite abre o arquivo com `mode=ro` e `query_only`. Mesmo que a camada 1 falhe, o banco recusa a escrita. Isso é testado no SQLite e nos testes contra servidor.
 3. **Usuário do banco.** Recomendação: use um usuário com permissão somente de leitura. As camadas acima são proteção extra, não a única.
 
-**Mascaramento.** `sample` e `query` mascaram colunas cujo nome, sem separadores e em minúsculas, contenha ou termine com: `senha`, `passw`, `pwd`, `token`, `secret`, `apikey`, `credencial`, `cartao`, `cvv`, `cpf`, `cnpj`, `rg`, `email`, `telefone`, `phone`, `pin`. `user_email` é mascarado. Padrões extras vão em `[masking]`.
+**Mascaramento.** `sample` e `query` mascaram colunas pelo nome. A comparação é feita sem separadores, em minúsculas e **sem acentos** (os caracteres fora de `a-z` e `0-9` são descartados), então `user_email` vira `useremail`. Duas regras:
 
-Limitações do mascaramento: é baseado no nome da coluna. Uma coluna sensível com nome neutro não é detectada. O sufixo `rg` também casa com `org`, então pode haver falso positivo. Não há opção para desligar o mascaramento nesta versão.
+- **Contém:** `senha`, `passw`, `pwd`, `token`, `secret`, `apikey`, `credencial`, `cartao`, `cvv`. Ex.: `senha_hash` e `numero_cartao` são mascaradas.
+- **Termina com** (opcionalmente seguido de dígitos): `cpf`, `cnpj`, `rg`, `email`, `telefone`, `phone`, `pin`. Ex.: `user_email` e `email2` são mascaradas, mas `telefone_fixo` não, porque não termina com `telefone`.
+
+Padrões extras vão em `[masking]`.
+
+Limitações do mascaramento: é baseado no nome da coluna. Uma coluna sensível com nome neutro não é detectada, e como os acentos são descartados, uma coluna chamada `cartão` (com acento) **não** é mascarada; use `cartao` ou acrescente um padrão em `[masking]`. O sufixo `rg` também casa com `org`, então pode haver falso positivo. Não há opção para desligar o mascaramento nesta versão.
 
 **Cache.** Os metadados (nomes de tabelas, colunas e tipos, sem dados de linhas) ficam em `~/.cache/dbq` (ou em `DBQ_CACHE_DIR`), por `ttl_seconds`. Use `--refresh` para recarregar.
 
@@ -225,9 +230,9 @@ Limitações do mascaramento: é baseado no nome da coluna. Uma coluna sensível
 
 - Funções do próprio banco que tenham efeito colateral (por exemplo, funções que escrevem em arquivo) não são bloqueadas pela validação. A sessão somente-leitura impede escrita em tabelas, mas o usuário do banco deve ter permissões mínimas.
 - `diff` compara tabelas, colunas, tipos e nulidade. Chaves estrangeiras e índices não entram na comparação.
-- `explain` não funciona com Oracle nesta versão.
+- `explain` não funciona com Oracle nesta versão ([#1](https://github.com/paulohenrique-m/ferramentas-pessoais/issues/1)).
 - O mascaramento não cobre dados sensíveis em colunas com nomes genéricos.
-- Testado com SQLite real. PostgreSQL, MySQL e Oracle têm testes de integração, mas só rodam quando você fornece um servidor de teste (ver abaixo).
+- Testado com SQLite real. PostgreSQL, MySQL e Oracle têm testes de integração, mas só rodam quando você fornece um servidor de teste (ver abaixo; o PostgreSQL real está pendente na issue [#2](https://github.com/paulohenrique-m/ferramentas-pessoais/issues/2)).
 
 ## Desenvolvimento
 
