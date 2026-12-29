@@ -128,8 +128,9 @@ O projeto ainda não tem testes automatizados (issue [#11](https://github.com/pa
 
 ```
 proxy/app.py          proxy FastAPI: repassa as requisições e grava as métricas
-db.py                 armazenamento SQLite e cálculo de percentis
-dashboard/Home.py     dashboard Streamlit
+db.py                 armazenamento SQLite (tabelas requests e benchmark_runs) e cálculo de percentis
+dashboard/Home.py     dashboard Streamlit (latência, tokens/s, ferramentas)
+dashboard/pages/      páginas extras do dashboard; 1_Benchmark.py mostra os resultados do llm-lab
 requirements.txt      dependências
 data/                 banco SQLite (ignorado pelo Git)
 ```
