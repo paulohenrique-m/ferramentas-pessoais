@@ -13,7 +13,7 @@ Agrupa linhas de log por padrão e mostra os mais frequentes. Em vez de milhares
 | Formatos | Texto livre e JSON por linha (campos `level`/`severity` e `msg`/`message`) |
 | Filtros | Por nível mínimo (`--level`) e por expressão regular (`--pattern`) |
 | Entrada | Arquivo ou entrada padrão (`-`), para usar com pipes |
-| Saída | Texto para leitura ou JSON (`--json`), com um exemplo real por grupo |
+| Saída | Texto para leitura ou JSON (`--json`), com a mensagem original da primeira ocorrência de cada grupo |
 
 ## Requisitos
 
@@ -67,7 +67,7 @@ cat app.log | uv run logscope - --level warn   # lendo da entrada padrão
 Logs costumam conter credenciais, tokens, e-mails e identificadores de usuários. Por isso:
 
 - A ferramenta não grava nada em disco e não faz conexões de rede.
-- A saída `--json` inclui, em cada grupo, uma linha real do log (`example`). Não compartilhe esse JSON sem revisar o conteúdo.
+- A saída `--json` inclui, em cada grupo, a mensagem original da primeira ocorrência (`example`), já sem o timestamp inicial e sem o nível, mas com os valores reais (números, IPs, nomes). Não compartilhe esse JSON sem revisar o conteúdo.
 - Os templates também podem preservar texto sensível que não seja número, como um nome de usuário dentro de uma mensagem.
 
 ## Limitações
