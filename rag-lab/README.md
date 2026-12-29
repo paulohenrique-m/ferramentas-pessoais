@@ -11,6 +11,13 @@ Ferramentas para entender e depurar pipelines de RAG locais. Inclui um pipeline 
 | `rag_eval` | Avalia o retrieval com `recall@k`, `MRR` e `nDCG@k` (com graus de relevância) e compara tamanhos de chunk, overlap e modelos de embedding em uma tabela |
 | `rag_debugger` | Para uma pergunta, mostra os chunks recuperados com score, posição no documento (página e offset) e ordem do ranking, o prompt completo enviado ao modelo e, com `--expect`, se a falha está na busca ou na geração |
 
+## Requisitos
+
+- Python 3.11 ou mais novo
+- Extras: `pdf` (leitura de PDF, `pypdf`), `viz` (`scikit-learn`, `umap-learn`, `matplotlib`, para `embed_viz`) e `dev` (`pytest`)
+- [Ollama](https://ollama.com) só se usar `--embedder ollama:...` ou `--generate`; o embedder `hash` roda offline
+- O primeiro uso do UMAP leva alguns segundos (compilação do numba)
+
 ## Uso
 
 ```bash
@@ -25,6 +32,8 @@ python -m embed_viz --docs examples/docs --out out/chunks_pca.png
 python -m embed_viz --docs examples/docs --method umap --clusters 5 -q "o que o top_p controla?" -k 3 --expect sampling.md
 python -m pytest
 ```
+
+O `pip install -e` é opcional: dentro da pasta `rag-lab`, os módulos já rodam com `python -m <módulo>`. Os gráficos do `embed_viz` vão para `out/` (ignorada pelo git).
 
 Embeddings: `--embedder hash` (padrão, offline, só casa palavras iguais) ou `--embedder ollama:nomic-embed-text` (semântico; exige o modelo baixado no Ollama).
 

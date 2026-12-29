@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "rag-lab"
 version = "0.1.0"
@@ -14,3 +18,7 @@ dev = ["pytest>=8"]
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[tool.setuptools]
+# Layout plano com vários pacotes: sem esta lista o setuptools se recusa a escolher.
+packages = ["rag_core", "rag_debugger", "rag_eval", "embed_viz"]
