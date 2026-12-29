@@ -7,6 +7,7 @@ import shutil
 import textwrap
 
 from .compare import SamplingResult
+from .logprobs import tokens_of
 
 
 def _stats(r: SamplingResult) -> str:
@@ -53,11 +54,25 @@ def format_side_by_side(results: list[SamplingResult], total_width: int | None =
     return "\n\n".join(blocks)
 
 
+def _token_spans(result: SamplingResult) -> str:
+    """Texto gerado com cada token pintado pela improbabilidade (mais vermelho = menos provável)."""
+    spans = []
+    for t in tokens_of(result):
+        alts = " | ".join(f"{a.token!r} {a.prob:.1%}" for a in t.alternatives[:5])
+        tip = html.escape(f"{t.token!r}: {t.prob:.1%}" + (f"\nalternativas: {alts}" if alts else ""))
+        mark = "outline:1px solid #222;" if not t.is_top else ""
+        spans.append(f'<span style="background:rgba(230,57,70,{1 - t.prob:.2f});{mark}" title="{tip}">{html.escape(t.token)}</span>')
+    return f"<div class=tok>{''.join(spans)}</div>" if spans else ""
+
+
 def to_html(results: list[SamplingResult], model: str, prompt: str) -> str:
     cards = []
     multi = any(r.sample > 1 for r in results)
     for r in results:
-        body = f"<p class=err>ERRO: {html.escape(r.error)}</p>" if r.error else f"<pre>{html.escape(r.text or '(resposta vazia)')}</pre>"
+        if r.error:
+            body = f"<p class=err>ERRO: {html.escape(r.error)}</p>"
+        else:
+            body = _token_spans(r) or f"<pre>{html.escape(r.text or '(resposta vazia)')}</pre>"
         title = html.escape(_title(r, multi))
         cards.append(f"<section><h2>{title}</h2><small>{html.escape(_stats(r))}</small>{body}</section>")
     return (
@@ -65,6 +80,6 @@ def to_html(results: list[SamplingResult], model: str, prompt: str) -> str:
         "<style>body{font:15px system-ui;margin:1.5rem}header{margin-bottom:1rem}"
         ".grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}"
         "section{border:1px solid #ccc;border-radius:8px;padding:.8rem 1rem}h2{margin:.1rem 0;font-size:1rem}"
-        "small{color:#666}pre{white-space:pre-wrap;word-break:break-word;font:inherit}.err{color:#b00020}</style>"
+        "small{color:#666}.tok{white-space:pre-wrap;word-break:break-word;line-height:1.7}.tok span{padding:1px 0}pre{white-space:pre-wrap;word-break:break-word;font:inherit}.err{color:#b00020}</style>"
         f"<header><b>{html.escape(model)}</b><br><i>{html.escape(prompt)}</i></header><div class=grid>{''.join(cards)}</div>"
     )

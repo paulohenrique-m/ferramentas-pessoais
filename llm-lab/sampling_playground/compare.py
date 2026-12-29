@@ -68,10 +68,17 @@ class SamplingResult:
     extra: dict = field(default_factory=dict)  # espaço para dados opcionais (ex.: logprobs)
 
 
-def build_body(model: str, prompt: str, config: SamplingConfig, seed: int, num_predict: int, think=None) -> dict:
+def build_body(
+    model: str, prompt: str, config: SamplingConfig, seed: int, num_predict: int, think=None, logprobs: int | None = None
+) -> dict:
     body = {"model": model, "prompt": prompt, "stream": False, "options": {**config.options(), "seed": seed, "num_predict": num_predict}}
     if think is not None:
         body["think"] = think
+    if logprobs:
+        if not 1 <= logprobs <= 20:
+            raise ValueError("logprobs (top_logprobs) deve estar entre 1 e 20")
+        body["logprobs"] = True
+        body["top_logprobs"] = logprobs
     return body
 
 
@@ -108,9 +115,13 @@ async def compare_async(
     base_url: str = DEFAULT_URL,
     max_parallel: int | None = None,
     client: httpx.AsyncClient | None = None,
+    logprobs: int | None = None,
 ) -> list[SamplingResult]:
     """Dispara todas as chamadas ao mesmo tempo (limitadas por ``max_parallel``) e devolve na ordem
-    configuração x amostra. O Ollama pode enfileirar internamente se OLLAMA_NUM_PARALLEL for baixo."""
+    configuração x amostra. O Ollama pode enfileirar internamente se OLLAMA_NUM_PARALLEL for baixo.
+
+    ``logprobs=N`` (1 a 20) pede as probabilidades dos tokens gerados e das N alternativas mais prováveis em
+    cada passo; elas chegam em ``resultado.extra["logprobs"]`` (veja logprobs.py para interpretar)."""
     if not configs:
         raise ValueError("nenhuma configuração para comparar")
     if samples < 1:
@@ -118,9 +129,11 @@ async def compare_async(
     own = client is None
     client = client or httpx.AsyncClient(base_url=base_url, timeout=600)
     sem = asyncio.Semaphore(max_parallel or len(configs) * samples)
+    if logprobs:  # valida antes de abrir qualquer conexão
+        build_body(model, prompt, configs[0], seed, num_predict, think, logprobs)
     try:
         jobs = [
-            _one(client, sem, build_body(model, prompt, cfg, seed + i, num_predict, think), cfg, i + 1, seed + i)
+            _one(client, sem, build_body(model, prompt, cfg, seed + i, num_predict, think, logprobs), cfg, i + 1, seed + i)
             for cfg in configs
             for i in range(samples)
         ]
