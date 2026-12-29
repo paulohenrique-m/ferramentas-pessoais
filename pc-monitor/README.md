@@ -15,7 +15,7 @@ O objetivo é identificar, antes que o sistema trave, qual processo está pressi
 | Agrupamento | Processos agrupados por projeto, IA, editor, navegador e Docker, com detalhamento por PID, VRAM e threads |
 | Containers | Nome, projeto do Compose, CPU e RAM por container |
 | Histórico | Gráficos dos últimos 30 minutos, empilhados por grupo, com o total da máquina como referência |
-| Alertas | Aviso no painel e notificação do desktop (VRAM alta, pouca RAM, swap ativo, modelo fora da GPU, temperatura) |
+| Alertas | Aviso no painel e notificação do desktop (VRAM alta, pouca RAM, swap ativo, modelo fora da GPU, temperatura da GPU e CPU sustentada acima do limite) |
 | Registro | CSV diário em `data/`, gravado a cada leitura, para análise posterior a um travamento |
 
 ## Requisitos
@@ -33,6 +33,16 @@ uv run pc-monitor
 ```
 
 Abra <http://127.0.0.1:8765>. O consumo do próprio monitor aparece no canto superior direito (cerca de 0,1% de CPU e 100 MB de RAM nas medições feitas).
+
+## API
+
+O servidor também expõe os dados para outras ferramentas, sempre em `127.0.0.1`:
+
+| Rota | Descrição |
+|---|---|
+| `GET /api/snapshot` | Última leitura (sistema, GPU, Ollama, Docker e grupos), em JSON. O `vram_calculator compare` do [llm-lab](../llm-lab/) usa `ollama.models[].size_vram` e `context_length` daqui |
+| `GET /api/history` | Pontos do histórico em memória (janela de `history_min`) |
+| `WS /ws` | Atualizações ao vivo, só para a página do painel (recusa outras origens) |
 
 ## Configuração
 
